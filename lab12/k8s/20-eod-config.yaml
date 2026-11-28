@@ -1,0 +1,11 @@
+# T4: settings for the EOD job (not secrets). The partner key is a Secret; the drop is two ConfigMaps
+# created by ./lab12/make-drop-configmaps.sh.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eod-config
+  namespace: fintech
+data:
+  # TODO T4: RATES_URL pointing at the rates-api Service (Service port 80, so no port needed)
+  TZ: America/Chicago
+  BUSINESS_DATE: "2026-12-01"        # the CronJob's date (see 40-eod-cronjob.yaml)

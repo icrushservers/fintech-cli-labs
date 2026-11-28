@@ -1,0 +1,7 @@
+# T1: one namespace for the card platform. Apply: kubectl apply -f lab12/k8s/00-namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fintech
+  # TODO T1: add a label that enforces the "restricted" Pod Security Standard on this namespace
+  #   (key: pod-security.kubernetes.io/enforce)

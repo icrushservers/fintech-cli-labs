@@ -1,0 +1,5 @@
+# Unix line endings for every text file: scripts with CRLF fail with "bad interpreter".
+* text=auto eol=lf
+# The drop and re-send must stay byte-for-byte identical: their checksums are part of the labs.
+drop/** -text
+resend/** -text

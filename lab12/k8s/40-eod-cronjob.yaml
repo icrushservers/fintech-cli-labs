@@ -1,0 +1,59 @@
+# T6: Lecture 10's 06:40 weekday schedule as a CronJob. BUSINESS_DATE comes from eod-config.
+# Apply, then run it now: kubectl create job eod-manual --from=cronjob/eod-recon
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: eod-recon
+  namespace: fintech
+spec:
+  # TODO T6: schedule 06:40 Monday-Friday, in the America/Chicago time zone, and never two runs at once
+  schedule: "* * * * *"
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      podFailurePolicy:
+        rules:
+          - action: FailJob            # bad input: retrying can't fix it (Lecture 10's codes)
+            onExitCodes: {containerName: eod, operator: In, values: [2, 3, 4]}
+          - action: Ignore             # node drained or pod evicted: not the job's fault
+            onPodConditions:
+              - {type: DisruptionTarget}
+      template:
+        metadata:
+          labels: {app: eod}
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: eod
+              image: fintech/eod:1.0
+              imagePullPolicy: IfNotPresent
+              args: ["$(BUSINESS_DATE)"]
+              envFrom:
+                - configMapRef: {name: eod-config}
+              resources:
+                requests: {cpu: 100m, memory: 64Mi}
+                limits: {cpu: 500m, memory: 256Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: drop-1201, mountPath: /data/drop/2026-12-01, readOnly: true}
+                - {name: drop-1202, mountPath: /data/drop/2026-12-02, readOnly: true}
+                - {name: partner-key, mountPath: /keys, readOnly: true}
+                - {name: outbound, mountPath: /data/outbound}
+                - {name: logs, mountPath: /data/logs}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - {name: drop-1201, configMap: {name: drop-2026-12-01}}
+            - {name: drop-1202, configMap: {name: drop-2026-12-02}}
+            - {name: partner-key, secret: {secretName: partner-key}}
+            - {name: outbound, emptyDir: {}}
+            - {name: logs, emptyDir: {}}
+            - {name: tmp, emptyDir: {}}

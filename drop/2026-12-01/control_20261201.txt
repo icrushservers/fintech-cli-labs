@@ -1,0 +1,7 @@
+business_date=2026-12-01
+card_txns_rows=2400
+card_txns_amount_cents=12479633
+fix_messages=550
+ach_entries=55
+ach_debit_cents=658394
+ach_credit_cents=16059547

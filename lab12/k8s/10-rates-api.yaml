@@ -1,0 +1,48 @@
+# T2: the FX rates service from Lecture 11 as a Deployment behind a Service.
+# Apply: kubectl apply -f lab12/k8s/10-rates-api.yaml   Check: ./lab12/check.sh t2
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rates-api
+  namespace: fintech
+  labels: {app: rates-api}
+spec:
+  replicas: 1                        # TODO T2a: run 2 copies
+  selector:
+    matchLabels: {app: rates-api}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: rates-api}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: fintech/rates-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8080}
+          # TODO T2b: a readinessProbe and a livenessProbe, both httpGet on path /health, port http
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          # TODO T2c: container securityContext: no privilege escalation, read-only root filesystem,
+          #           drop ALL capabilities (the namespace's "restricted" policy rejects pods without it)
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rates-api
+  namespace: fintech
+spec:
+  selector: {app: rates-api}
+  ports:
+    - {name: http, port: 80, targetPort: http}

@@ -1,0 +1,2 @@
+# T6: paste the image ID of fintech/eod:1.0 on the next line (docker image inspect -f "{{.Id}}" fintech/eod:1.0)
+

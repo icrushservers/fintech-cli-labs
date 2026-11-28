@@ -1,0 +1,4 @@
+# T6: one crontab line that runs the EOD job at 06:40 Dallas time, Monday to Friday, for the
+# previous calendar day, from the repository root, appending stdout and stderr to logs/cron.log.
+# Assume the container's TZ is America/Chicago. Remember what % means to cron.
+# Install it with:  crontab lab10/crontab.txt     and check with:  crontab -l

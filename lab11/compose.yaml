@@ -1,0 +1,27 @@
+# T4: run rates-api and the EOD job together.  T5: harden the eod service.
+#   docker compose -f lab11/compose.yaml up -d --wait rates-api
+#   docker compose -f lab11/compose.yaml run --rm eod 2026-12-01
+#   docker compose -f lab11/compose.yaml down
+services:
+  rates-api:
+    build: ./rates-api
+    image: fintech/rates-api:1.0
+    ports:
+      - "${RATES_PORT:-8080}:8080"
+
+  eod:
+    build: ./eod
+    image: fintech/eod:1.0
+    profiles: ["job"]                      # a batch job: run it, don't keep it up
+    # TODO T4a: start only after rates-api reports healthy (depends_on ... condition: service_healthy)
+
+    # TODO T4b: environment RATES_URL pointing at the rates-api service on port 8080
+
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - ${DROP_DIR:-../drop}:/data/drop:ro
+      - ${OUT_DIR:-./out}/outbound:/data/outbound
+      - ${OUT_DIR:-./out}/logs:/data/logs
+      - ../lab10/keys:/keys:ro
+    # TODO T5: read-only root filesystem, a tmpfs at /tmp, drop ALL capabilities,
+    #          no-new-privileges, and a 256m memory limit
