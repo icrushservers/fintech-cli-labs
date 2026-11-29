@@ -91,7 +91,8 @@ t6() {
   local want got; want=$(docker image inspect -f '{{.Id}}' fintech/eod:1.0)
   got=$(grep -v '^[[:space:]]*#' "$here/answers/t6.txt" 2>/dev/null | grep -o 'sha256:[0-9a-f]\{64\}' | head -1)
   [[ $got == "$want" ]] && ok "answers/t6.txt has the image ID ($want)" || bad "answers/t6.txt: want $want"
-  local hits; hits=$(docker run --rm --entrypoint find fintech/eod:1.0 / -xdev \( -name '*.asc' -o -name '*.gpg' -o -name '.env' \) 2>/dev/null | wc -l)
+  local hits; hits=$(docker run --rm --entrypoint find fintech/eod:1.0 / -xdev \( -path /usr/share -o -path /usr/lib -o -path /etc/apt -o -path /proc \) -prune \
+          -o \( -name '*.asc' -o -name '*.gpg' -o -name '.env' \) -print 2>/dev/null | wc -l)   # skips the OS's own signing keys
   [[ $hits == 0 ]] && ok "no keys, .gpg or .env files baked into the image" || bad "found $hits key/secret-looking files in the image"
   docker history --no-trunc fintech/eod:1.0 2>/dev/null | grep -qiE 'PRIVATE KEY|PASSWORD=|TOKEN=' && bad "image history contains a secret-looking string" || ok "image history has no secret-looking strings"
 }

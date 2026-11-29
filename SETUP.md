@@ -27,7 +27,7 @@ Personal GitHub accounts include a monthly free allowance; stop the codespace wh
 4. In the **Ubuntu** terminal (not PowerShell), clone the repository into your Linux home folder:
    ```
    cd ~
-   git clone <course-repo-url>
+   git clone https://github.com/icrushservers/fintech-cli-labs.git
    cd fintech-cli-labs
    code .
    ```
@@ -42,7 +42,7 @@ Personal GitHub accounts include a monthly free allowance; stop the codespace wh
 4. Clone and open:
    ```
    cd ~
-   git clone <course-repo-url>
+   git clone https://github.com/icrushservers/fintech-cli-labs.git
    code fintech-cli-labs
    ```
 5. **F1** → **Dev Containers: Reopen in Container**. Wait for `Ready.`

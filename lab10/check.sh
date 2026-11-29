@@ -55,7 +55,7 @@ t4() {
   sandbox
   rc=$(run 2026-12-01); [[ $rc == 0 ]] && ok "day 1 -> exit 0" || { bad "day 1 -> exit $rc"; sed 's/^/         /' "$tmp/stderr" | tail -3; return; }
   out="$tmp/outbound/2026-12-01"
-  [[ $(ls "$out" 2>/dev/null | sort | tr '\n' ' ') == "SHA256SUMS cardauth_20261201.masked.log.gz eod_summary_20261201.csv.gpg " ]] \
+  [[ $(ls "$out" 2>/dev/null | LC_ALL=C sort | tr '\n' ' ') == "SHA256SUMS cardauth_20261201.masked.log.gz eod_summary_20261201.csv.gpg " ]] \
     && ok "outbound/2026-12-01 has exactly the three files" || bad "outbound/2026-12-01 has: $(ls "$out" 2>/dev/null | tr '\n' ' ')"
   (cd "$out" && sha256sum --check --quiet SHA256SUMS 2>/dev/null) && ok "SHA256SUMS verifies" || bad "SHA256SUMS does not verify"
   local G; G=$(mktemp -d); chmod 700 "$G"
@@ -75,8 +75,10 @@ t5() {
   tail -1 "$log" 2>/dev/null | grep -q 'INFO done' && ok "trap logs 'done' at the end" || bad "last log line is not 'INFO done'"
   rc=$(run 2026-12-01); [[ $rc == 0 && ! -e "$tmp/outbound/2026-12-01.tmp" && $(ls "$tmp/outbound") == 2026-12-01 ]] \
     && ok "rerun -> exit 0, one clean output directory" || bad "rerun -> exit $rc or leftovers in outbound/: $(ls "$tmp/outbound" | tr '\n' ' ')"
-  [[ $(find "$tmp/outbound" "$tmp/logs" -type f ! -perm 600 ! -name .eod_recon.lock | wc -l) == 0 && \
-     $(find "$tmp/outbound" -type d ! -perm 700 | wc -l) == 0 ]] && ok "outputs are owner-only (600 files, 700 dirs)" || bad "outputs readable by others (umask?)"
+  local loose; loose=$( { find "$tmp/outbound" "$tmp/logs" -type f ! -perm 600 ! -name .eod_recon.lock
+                          find "$tmp/outbound" -type d ! -perm 700; } | head -5 | while IFS= read -r f; do
+                          printf '%s %s; ' "$(stat -c %a "$f")" "${f#"$tmp"/}"; done)
+  [[ -z $loose ]] && ok "outputs are owner-only (600 files, 700 dirs)" || bad "outputs readable by others (umask?): $loose"
   ( exec 9>"$tmp/logs/.eod_recon.lock"; flock 9; sleep 4 ) & sleep 0.5
   rc=$(run 2026-12-01); wait
   [[ $rc == 5 ]] && ok "second concurrent run -> exit 5" || bad "concurrent run -> exit $rc (want 5)"
