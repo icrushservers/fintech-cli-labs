@@ -10,6 +10,8 @@
 
 # TODO T2: make the script stop on errors, unset variables and failed pipes.
 # TODO T5: make every file and directory this script creates owner-only (one command).
+#          umask is only a default: a default ACL on a folder overrides it, and the repository
+#          folder in a Codespace has one. So T5 also sets modes explicitly (two more TODOs below).
 
 DROP_ROOT=${DROP_ROOT:-./drop}
 OUT_ROOT=${OUT_ROOT:-./outbound}
@@ -28,6 +30,7 @@ src="$DROP_ROOT/$day"
 
 mkdir -p "$LOG_DIR" "$OUT_ROOT"
 log_file="$LOG_DIR/eod_recon_$day.log"
+# TODO T5: chmod the two directories to 700, then create "$log_file" (touch) and chmod it to 600.
 log() { printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" | tee -a "$log_file" >&2; }
 
 # TODO T5: allow only one run at a time. Open file descriptor 9 on "$LOG_DIR/.eod_recon.lock"
@@ -66,6 +69,7 @@ check() {   # name expected actual
 #          (c) encrypt the summary for "$RECIPIENT" to eod_summary_$ymd.csv.gpg, then delete
 #              the plain-text summary.  Hint: gpg --batch --yes --trust-model always ...
 #          (d) SHA256SUMS listing the files in "$work"
+# TODO T5: chmod every file in "$work" to 600 and "$work" itself to 700.
 
 # ---- 4. publish ----------------------------------------------------------------------------
 # TODO T4: move "$work" to "$OUT_ROOT/$day" so a rerun replaces the old directory and nobody

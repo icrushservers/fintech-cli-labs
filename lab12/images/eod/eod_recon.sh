@@ -25,7 +25,10 @@ src="$DROP_ROOT/$day"
 [[ -d $src ]] || { echo "no drop for $day in $DROP_ROOT" >&2; exit 2; }
 
 mkdir -p "$LOG_DIR" "$OUT_ROOT"
+# umask doesn't apply under a default ACL (a Codespace's repository folder has one), so set modes explicitly too
+chmod 700 "$LOG_DIR" "$OUT_ROOT"
 log_file="$LOG_DIR/eod_recon_$day.log"
+touch "$log_file" && chmod 600 "$log_file"
 log() { printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" | tee -a "$log_file" >&2; }
 
 # one run at a time: hold a lock on a file descriptor for the life of the script
@@ -87,6 +90,7 @@ gpg --batch --yes --quiet --trust-model always --recipient "$RECIPIENT" \
     --output "$work/eod_summary_$ymd.csv.gpg" --encrypt "$work/eod_summary_$ymd.csv"
 rm "$work/eod_summary_$ymd.csv" "$work/body.csv"
 (cd "$work" && sha256sum -- * > SHA256SUMS)
+chmod 600 "$work"/*; chmod 700 "$work"     # owner-only even under a default ACL
 
 # 4. publish atomically: readers never see a half-written day; reruns replace it
 dest="$OUT_ROOT/$day"

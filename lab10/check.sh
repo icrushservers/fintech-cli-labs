@@ -78,7 +78,7 @@ t5() {
   local loose; loose=$( { find "$tmp/outbound" "$tmp/logs" -type f ! -perm 600 ! -name .eod_recon.lock
                           find "$tmp/outbound" -type d ! -perm 700; } | head -5 | while IFS= read -r f; do
                           printf '%s %s; ' "$(stat -c %a "$f")" "${f#"$tmp"/}"; done)
-  [[ -z $loose ]] && ok "outputs are owner-only (600 files, 700 dirs)" || bad "outputs readable by others (umask?): $loose"
+  [[ -z $loose ]] && ok "outputs are owner-only (600 files, 700 dirs)" || bad "outputs readable by others: $loose(umask 077 is not enough under a default ACL: chmod them)"
   ( exec 9>"$tmp/logs/.eod_recon.lock"; flock 9; sleep 4 ) & sleep 0.5
   rc=$(run 2026-12-01); wait
   [[ $rc == 5 ]] && ok "second concurrent run -> exit 5" || bad "concurrent run -> exit $rc (want 5)"

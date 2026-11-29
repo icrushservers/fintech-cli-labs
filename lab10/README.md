@@ -32,7 +32,7 @@ scratch copy, so your own `outbound/` and `logs/` aren't touched.
 | T2 | Strict mode (`set -euo pipefail`) and argument checking → exit 2 with a usage message on stderr. | 6 min |
 | T3 | Verify checksums (exit 3), then reconcile five control totals (exit 4). | 10 min |
 | T4 | Build the summary, mask the log, encrypt for the partner bank, write `SHA256SUMS`, publish atomically. | 10 min |
-| T5 | `umask 077`, an EXIT `trap` that cleans up and logs the outcome, and a `flock` so only one run happens at a time. | 6 min |
+| T5 | `umask 077` plus explicit `chmod` on what you create (a default ACL overrides umask, and your Codespace's repository folder has one), an EXIT `trap` that cleans up and logs the outcome, and a `flock` so only one run happens at a time. | 6 min |
 | T6 | Write the crontab line in `lab10/crontab.txt`. Install it with `crontab lab10/crontab.txt`. | 3 min |
 
 ## The 2 December incident (do this after T3)
