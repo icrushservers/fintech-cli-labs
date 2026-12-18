@@ -49,7 +49,11 @@ SFTP to the local "partner bank" account (set up by the container):
 ```
 sftp -b - partner@localhost <<< $'cd inbound\nput outbound/2026-12-01/*\nls -l'
 ```
-Databricks (if you've done `databricks auth login --host <your workspace URL>`):
+Databricks: first create a personal access token in your Free Edition workspace (profile icon → **Settings** →
+**Developer** → **Access tokens** → **Manage** → **Generate new token**; scope type **Other APIs**, add `files`, then
+change its access level from **Read** to **Full access**; lifetime 7 days). Then sign in once, pasting the token at
+the hidden prompt: `databricks configure --host https://<your workspace>.cloud.databricks.com`.
+(`databricks auth login` doesn't work in a browser-based Codespace: its sign-in redirects to your laptop.)
 ```
 databricks fs cp outbound/2026-12-01/SHA256SUMS dbfs:/Volumes/workspace/default/landing/
 databricks fs ls dbfs:/Volumes/workspace/default/landing/

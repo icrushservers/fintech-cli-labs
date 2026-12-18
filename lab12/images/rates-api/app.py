@@ -8,6 +8,7 @@ Listens on 0.0.0.0:$PORT (default 8080). Inside a container, 127.0.0.1 would be 
 """
 import json
 import os
+import signal
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -43,5 +44,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
+    # As PID 1 in a container, a signal with no handler is ignored, so `docker stop` and Kubernetes would wait
+    # out their grace period (10 s / 30 s) and then kill us. Exit cleanly on SIGTERM instead.
+    signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
     print(f"rates-api listening on 0.0.0.0:{port} with {len(RATES)} dates", flush=True)
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

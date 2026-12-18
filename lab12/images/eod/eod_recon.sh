@@ -25,8 +25,9 @@ src="$DROP_ROOT/$day"
 [[ -d $src ]] || { echo "no drop for $day in $DROP_ROOT" >&2; exit 2; }
 
 mkdir -p "$LOG_DIR" "$OUT_ROOT"
-# umask doesn't apply under a default ACL (a Codespace's repository folder has one), so set modes explicitly too
-chmod 700 "$LOG_DIR" "$OUT_ROOT"
+# umask doesn't apply under a default ACL (a Codespace's repository folder has one), so set modes explicitly too.
+# Only on folders we own: a mounted volume (a Kubernetes emptyDir, say) belongs to root and keeps its own modes.
+for d in "$LOG_DIR" "$OUT_ROOT"; do if [[ -O $d ]]; then chmod 700 "$d"; fi; done
 log_file="$LOG_DIR/eod_recon_$day.log"
 touch "$log_file" && chmod 600 "$log_file"
 log() { printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" | tee -a "$log_file" >&2; }
